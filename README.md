@@ -1,3 +1,5 @@
+![CORP - Unified Communication for Connected Workplaces](https://raw.githubusercontent.com/falconinformatics/corp/main/docs/corp-logo.png)
+
 # CORP
 
 **Communication, Operations & Request Platform** by Falcon Informatics. Messages, internal requests,
@@ -129,4 +131,21 @@ pip install -e ".[desktop,dev]"
 pytest -n 4
 ```
 
-Source is in `src/corp`: `server`, `client`, `desktop`, `web`, `moderation`. Licensed under GPL-3.0.
+Source is in `src/corp`: `server`, `client`, `desktop`, `web`, `moderation`.
+
+See [CONTRIBUTING.md](https://github.com/falconinformatics/corp/blob/main/CONTRIBUTING.md) before sending a change.
+
+## Security
+
+Report security problems privately, as described in
+[SECURITY.md](https://github.com/falconinformatics/corp/blob/main/SECURITY.md), not in a public issue.
+
+## Links
+
+- [Falcon Informatics](https://falconinformatics.com), the company behind CORP
+- [Changelog](https://github.com/falconinformatics/corp/blob/main/CHANGELOG.md)
+- [Report a problem](https://github.com/falconinformatics/corp/issues)
+
+## License
+
+GPL-3.0-or-later. See [`LICENSE`](https://github.com/falconinformatics/corp/blob/main/LICENSE).

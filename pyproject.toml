@@ -3,14 +3,31 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "falcon-corp"
-version = "1.0.0"
+name = "corp"
+dynamic = ["version"]
 description = "CORP - Communication, Operations & Request Platform: LAN messaging, requests, announcements and video walls."
 readme = "README.md"
 requires-python = ">=3.10"
-license = "GPL-3.0-only"
+license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Falcon Informatics" }]
+maintainers = [{ name = "Falcon Informatics", email = "info@falconinformatics.com" }]
+keywords = ["messaging", "lan", "intranet", "requests", "helpdesk", "announcements", "digital signage", "video wall", "moderation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+  "Framework :: FastAPI",
+  "Intended Audience :: Information Technology",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Communications :: Chat",
+  "Topic :: Office/Business",
+]
 dependencies = [
   "fastapi>=0.121",
   "uvicorn>=0.30",
@@ -21,6 +38,13 @@ dependencies = [
   "cryptography>=42",
   "tomli>=2; python_version < '3.11'",
 ]
+
+[project.urls]
+Homepage = "https://falconinformatics.com"
+Repository = "https://github.com/falconinformatics/corp"
+Documentation = "https://github.com/falconinformatics/corp#readme"
+Changelog = "https://github.com/falconinformatics/corp/blob/main/CHANGELOG.md"
+Issues = "https://github.com/falconinformatics/corp/issues"
 
 [project.optional-dependencies]
 desktop = ["PySide6-Essentials>=6.6"]
@@ -33,7 +57,8 @@ corp = "corp.cli:main"
 [project.gui-scripts]
 corp-desktop = "corp.desktop.app:main"
 
-[project.entry-points."corp.plugins"]
+[tool.setuptools.dynamic]
+version = { attr = "corp.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -43,3 +68,4 @@ corp = ["web/**/*", "moderation/wordlists/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src", "tests"]

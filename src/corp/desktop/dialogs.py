@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDateTimeEdit, QDialog, QDi
 from ..client import CorpClient, CorpError, fetch_certificate
 from ..constants import DEFAULT_PORT
 from ..discovery import discover
-from .runtime import Store, background, button, label
+from .runtime import Store, background, button, label, logo
 
 PRIORITIES = [("Normal", "normal"), ("Urgent", "urgent"), ("Critical", "critical")]
 
@@ -186,7 +186,8 @@ class LoginDialog(QDialog):
         self.go.setDefault(True)
         self.find = button("Find servers", self.search)
         self.register = button("Register", self.sign_up)
-        box.addWidget(label("CORP", "title"))
+        dark = self.palette().window().color().lightness() < 128
+        box.addWidget(logo(170, "#e8edf1" if dark else "#000080"))
         for name, w in (("Server", self.server), ("Username", self.username), ("Password", self.password)):
             caption = label(name, "strong")
             caption.setBuddy(w)

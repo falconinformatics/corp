@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QApplication, QHBoxLayout, QListWidget, QMainWind
 from ..client import CorpClient
 from .dialogs import LoginDialog
 from .pages import AnnouncementsPage, MessagesPage, NotificationsPage, PeoplePage, RequestsPage, SettingsPage
-from .runtime import Store, background, icon, label, stylesheet
+from .runtime import Store, background, icon, label, logo, stylesheet
 
 
 class Bridge(QObject):
@@ -48,7 +48,7 @@ class MainWindow(QMainWindow):
         side.setFixedWidth(190)
         column = QVBoxLayout(side)
         column.setContentsMargins(0, 14, 0, 12)
-        brand, person = label("CORP", "brand"), label(client.user["full_name"])
+        brand, person = logo(96, "white"), label(client.user["full_name"])
         for w in (brand, person):
             w.setContentsMargins(16, 0, 8, 0)
         column.addWidget(brand)

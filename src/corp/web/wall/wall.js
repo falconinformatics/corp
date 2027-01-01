@@ -154,7 +154,7 @@ async function pair() {
       const device = await r.json();
       link.hidden = true;
       if (device.status === 'approved') return;
-      wall.replaceChildren(h('div', 'pair', ...(device.status === 'revoked' ? [h('h1', '', 'This display has been blocked'), h('p', '', 'An administrator can approve it again.')] : !device.pairing_code ? [h('h1', '', device.error?.message || 'This display cannot be registered')]
+      wall.replaceChildren(h('div', 'pair', h('div', 'logo'), ...(device.status === 'revoked' ? [h('h1', '', 'This display has been blocked'), h('p', '', 'An administrator can approve it again.')] : !device.pairing_code ? [h('h1', '', device.error?.message || 'This display cannot be registered')]
         : [h('h1', '', 'Approve this display'), h('strong', '', device.pairing_code), h('p', '', 'In CORP administration, open Displays and computers and approve this code.')])));
     } catch { link.hidden = false; }
     await new Promise((r) => setTimeout(r, 4000));

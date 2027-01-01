@@ -9,12 +9,13 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QRunnable, QStandardPaths, Qt, QThreadPool, Signal
-from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QFrame, QLabel, QLayout, QPushButton, QVBoxLayout, QWidget
 
 from ..client import CorpError
 
 log = logging.getLogger("corp.desktop")
+ASSETS = Path(__file__).parent.parent / "web" / "admin"
 
 
 class _Signals(QObject):
@@ -105,23 +106,31 @@ class Store:
 
 
 def icon(badge: bool = False) -> QIcon:
-    pixmap = QPixmap(64, 64)
-    pixmap.fill(Qt.GlobalColor.transparent)
-    p = QPainter(pixmap)
-    p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(QColor("#123b5d"))
-    p.drawRoundedRect(0, 0, 64, 64, 14, 14)
-    p.setPen(QPen(QColor("white"), 7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-    p.drawArc(16, 16, 32, 32, 40 * 16, 280 * 16)
-    p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(QColor("#f2a600"))
+    pixmap = QPixmap(str(ASSETS / "icon.png"))
     if badge:
-        p.drawEllipse(38, 0, 26, 26)
-    else:
-        p.drawEllipse(27, 27, 10, 10)
-    p.end()
+        p = QPainter(pixmap)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor("#f2a600"))
+        p.drawEllipse(76, 0, 52, 52)
+        p.end()
     return QIcon(pixmap)
+
+
+def logo(width: int, colour: str) -> QLabel:
+    """The wordmark in one colour; the file's transparency carries its shape."""
+    w = QLabel()
+    ratio = w.devicePixelRatioF()
+    pixmap = QPixmap(str(ASSETS / "logo.png")).scaledToWidth(
+        round(width * ratio), Qt.TransformationMode.SmoothTransformation)
+    p = QPainter(pixmap)
+    p.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
+    p.fillRect(pixmap.rect(), QColor(colour))
+    p.end()
+    pixmap.setDevicePixelRatio(ratio)
+    w.setPixmap(pixmap)
+    w.setAccessibleName("CORP")
+    return w
 
 
 def when(value: str | None, short: bool = False) -> str:
@@ -175,20 +184,19 @@ def panel(*children: QWidget) -> QFrame:
 
 def stylesheet(dark: bool) -> str:
     c = dict(page="#0d1319", surface="#161e26", ink="#e8edf1", muted="#9aa8b4", line="#2a3641", hover="#1e2933",
-             nav="#0a2235", accent="#5aa9e6", on="#08131c", warn="#f0b542", bad="#f08080") if dark else \
+             nav="#0b0b3b", accent="#5aa9e6", on="#08131c", warn="#f0b542", bad="#f08080") if dark else \
         dict(page="#f4f6f8", surface="#ffffff", ink="#17212b", muted="#5d6a76", line="#dde3e8", hover="#e6eef5",
-             nav="#123b5d", accent="#17619c", on="#ffffff", warn="#8a5a00", bad="#b92c2d")
+             nav="#000080", accent="#1a1a9c", on="#ffffff", warn="#8a5a00", bad="#b92c2d")
     return """
     * { font-family: "Segoe UI", sans-serif; font-size: 10pt; color: %(ink)s; }
     QMainWindow, QDialog, QScrollArea, #page { background: %(page)s; }
     QScrollArea { border: 0; }
     #nav { background: %(nav)s; border: 0; outline: 0; padding: 8px; }
-    #nav::item { color: #d5e2ec; padding: 9px 10px; border-radius: 6px; }
+    #nav::item { color: #dcdcf2; padding: 9px 10px; border-radius: 6px; }
     #nav::item:hover { background: rgba(255,255,255,20); }
     #nav::item:selected { background: rgba(255,255,255,42); color: white; }
     #side { background: %(nav)s; }
-    #side QLabel { color: #d5e2ec; }
-    #brand { color: white; font-size: 15pt; font-weight: 700; }
+    #side QLabel { color: #dcdcf2; }
     #title { font-size: 15pt; font-weight: 600; }
     #strong { font-weight: 600; }
     #muted { color: %(muted)s; }

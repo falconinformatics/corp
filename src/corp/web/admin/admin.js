@@ -259,7 +259,7 @@ async function render() {
   }
 }
 function drawNav() {
-  document.querySelector('nav').replaceChildren(h('div', { class: 'brand' }, 'CORP'), h('div', { class: 'org' }, me.organisation),
+  document.querySelector('nav').replaceChildren(h('div', { class: 'logo brand', role: 'img', 'aria-label': 'CORP' }), h('div', { class: 'org' }, me.organisation),
     ...Object.entries(PAGES).map(([key, [label, , , count]]) => h('a', { href: `#${key}`, 'aria-current': key === current() ? 'page' : null }, label, counts[count] > 0 && h('span', { class: 'count' }, counts[count]))),
     h('div', { class: 'foot' }, me.full_name, h('br'), button('Sign out', async () => { await post('/auth/logout').catch(() => {}); session.token = null; signIn(); })));
 }
@@ -294,7 +294,7 @@ function entry(title, text, fields, label, submit, message = '') {
   const form = h('form', { class: 'signin', onsubmit: async (e) => {
     e.preventDefault();
     try { await submit(values(form, fields)); } catch (err) { error.textContent = err.message; }
-  } }, h('h1', {}, title), h('p', { class: 'muted' }, text), fields.map(field), h('button', { class: 'primary' }, label), error);
+  } }, h('h1', { class: 'logo', role: 'img', 'aria-label': title }), h('p', { class: 'muted' }, text), fields.map(field), h('button', { class: 'primary' }, label), error);
   app.replaceChildren(form);
   form.elements[0].focus();
 }
