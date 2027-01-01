@@ -10,7 +10,14 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
-authors = [{ name = "Falcon Informatics" }]
+authors = [
+  { name = "Zabiullah Khan" },
+  { name = "Syeda Zoya" },
+  { name = "Juveria Talha" },
+  { name = "Insiya Maryam" },
+  { name = "Raju Kumar Allam" },
+  { name = "Sasi Kumar A" },
+]
 maintainers = [{ name = "Falcon Informatics", email = "info@falconinformatics.com" }]
 keywords = ["messaging", "lan", "intranet", "requests", "helpdesk", "announcements", "digital signage", "video wall", "moderation"]
 classifiers = [

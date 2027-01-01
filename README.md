@@ -1,9 +1,33 @@
-![CORP - Unified Communication for Connected Workplaces](https://raw.githubusercontent.com/falconinformatics/corp/main/docs/corp-logo.png)
+<p align="center">
+  <br>
+  <img src="https://raw.githubusercontent.com/falconinformatics/corp/main/docs/corp-logo.png" alt="CORP logo" width="480">
+  <br>
+</p>
 
-# CORP
+<p align="center"><strong>Unified Communication for Connected Workplaces.</strong></p>
 
-**Communication, Operations & Request Platform** by Falcon Informatics. Messages, internal requests,
-announcements and video walls for one office network, with no internet connection needed.
+<p align="center">Messaging, Internal Requests, Announcements, Video Walls &amp; Message Filtering on Your Own Network</p>
+
+<p align="center">
+  <a href="https://github.com/falconinformatics/corp/actions/workflows/ci.yml"><img src="https://github.com/falconinformatics/corp/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://pypi.org/project/corp/"><img src="https://img.shields.io/pypi/v/corp?color=105FB6" alt="PyPI version"></a>
+  <a href="https://pypi.org/project/corp/"><img src="https://img.shields.io/badge/python-3.10%20to%203.13-105FB6" alt="Python 3.10 to 3.13"></a>
+  <a href="https://github.com/falconinformatics/corp/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-012050" alt="License: GPL-3.0-or-later"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/falconinformatics/corp#readme">Documentation</a> &nbsp;·&nbsp;
+  <a href="https://github.com/falconinformatics/corp">Source code</a> &nbsp;·&nbsp;
+  <a href="https://github.com/falconinformatics/corp/blob/main/CHANGELOG.md">Changelog</a> &nbsp;·&nbsp;
+  <a href="https://github.com/falconinformatics/corp/issues">Issues</a>
+</p>
+
+---
+
+## Overview
+
+CORP (Communication, Operations & Request Platform) carries messages, internal requests, announcements and
+video walls across one office network, with no internet connection needed.
 
 CORP is a Python library with four parts:
 
@@ -16,6 +40,18 @@ CORP is a Python library with four parts:
 
 Applications can connect through the Python API or the REST API (`/docs` on the server; that one page
 loads its viewer from the internet).
+
+## Key features
+
+| Area | What CORP provides |
+|---|---|
+| **Messaging** | Direct, group, team, department, channel and office-wide messages, with replies, forwarding, search, and delivery and read status. |
+| **Requests** | Requests to a person or department, with priorities, deadlines, reassignment, comments, a full history, and alerts when they are pending or overdue. |
+| **Announcements and video walls** | Immediate or scheduled announcements, four screen layouts, content split over several screens, and full-screen critical alerts. |
+| **Notifications** | Desktop alerts at normal, urgent and critical priority, with each person's own preferences. |
+| **Message filtering** | Checks text before it is sent, in five languages, with your own rules and records for review. |
+| **Administration** | Employees, departments, teams, roles, devices, audit log, retention and backups. |
+| **Python API** | Synchronous and asyncio clients, live events, templates, plugins and the `corp` command. |
 
 ## Set up a server
 
@@ -140,11 +176,14 @@ See [CONTRIBUTING.md](https://github.com/falconinformatics/corp/blob/main/CONTRI
 Report security problems privately, as described in
 [SECURITY.md](https://github.com/falconinformatics/corp/blob/main/SECURITY.md), not in a public issue.
 
-## Links
+## Authors and contributors
 
-- [Falcon Informatics](https://falconinformatics.com), the company behind CORP
-- [Changelog](https://github.com/falconinformatics/corp/blob/main/CHANGELOG.md)
-- [Report a problem](https://github.com/falconinformatics/corp/issues)
+Zabiullah Khan, Syeda Zoya, Juveria Talha, Insiya Maryam, Raju Kumar Allam and Sasi Kumar A.
+
+## Falcon Informatics
+
+CORP is developed and maintained by [Falcon Informatics](https://falconinformatics.com)
+([info@falconinformatics.com](mailto:info@falconinformatics.com)).
 
 ## License
 
