@@ -7,9 +7,11 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6.QtWidgets")
 
-from PySide6.QtCore import QUrl  # noqa: E402
+from PySide6.QtCore import QObject, QUrl  # noqa: E402
 from PySide6.QtWidgets import QApplication, QDialog, QInputDialog, QMessageBox, QPushButton  # noqa: E402
 
+from corp.client import fetch_certificate  # noqa: E402
+from corp.desktop import dialogs, runtime  # noqa: E402
 from corp.desktop.app import MainWindow  # noqa: E402
 from corp.desktop.dialogs import LoginDialog  # noqa: E402
 from corp.desktop.runtime import Store, stylesheet  # noqa: E402
@@ -117,6 +119,23 @@ def test_certificate_is_confirmed_once(app, make_office, tmp_path, monkeypatch):
     asked = []
     monkeypatch.setattr(QMessageBox, "question",
                         lambda *a, **k: asked.append(a[2]) or QMessageBox.StandardButton.Yes)
+    fetched = []
+    monkeypatch.setattr(dialogs, "fetch_certificate", lambda url: fetched.append(url) or fetch_certificate(url))
+    counts = []
     for _ in range(2):
         sign_in(app, o, tmp_path).quit()
-    assert len(asked) == 1 and "fingerprint" in asked[0]
+        counts.append((len(fetched), len(asked)))
+    assert counts == [(1, 1), (1, 1)]
+    assert "fingerprint" in asked[0]
+
+
+def test_background_result_is_used_once(app, monkeypatch):
+    run = runtime._Job.run
+    monkeypatch.setattr(runtime._Job, "run", lambda job: (run(job), run(job)))
+    owner, results = QObject(), []
+    runtime.background(owner, lambda: "sent", results.append)
+    spin(app, lambda: results)
+    runtime.QThreadPool.globalInstance().waitForDone()
+    for _ in range(5):
+        app.processEvents()
+    assert results == ["sent"]

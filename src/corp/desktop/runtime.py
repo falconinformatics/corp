@@ -8,7 +8,7 @@ import secrets
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QRunnable, QStandardPaths, Qt, QThreadPool, Signal
+from PySide6.QtCore import QObject, QRunnable, QStandardPaths, Qt, QThreadPool, Signal, Slot
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QFrame, QLabel, QLayout, QPushButton, QVBoxLayout, QWidget
 
@@ -58,6 +58,8 @@ def background(owner: QObject, func, done=None, failed=None) -> None:
     owner.destroyed.connect(lambda *_: alive.__setitem__(0, False))
 
     def finish(callback, value):
+        if job not in _jobs:  # already handled: a result must never be acted on twice
+            return
         _jobs.discard(job)
         if callback and alive[0]:
             callback(value)
@@ -71,10 +73,12 @@ def background(owner: QObject, func, done=None, failed=None) -> None:
 
 
 class _Relay(QObject):
+    @Slot(object)
     def on_done(self, value):
         self.handle(self.callbacks[0], value)
         self.deleteLater()
 
+    @Slot(object)
     def on_failed(self, value):
         self.handle(self.callbacks[1], value)
         self.deleteLater()
