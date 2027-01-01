@@ -2,7 +2,7 @@
 
 All notable changes to CORP. The server, desktop client, web pages and Python API share one version.
 
-## 1.0.0 - Unreleased
+## 0.0.1 - Unreleased
 
 First version. It needs Python 3.10 or newer.
 

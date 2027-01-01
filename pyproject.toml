@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "corp"
 dynamic = ["version"]
-description = "CORP - Communication, Operations & Request Platform: LAN messaging, requests, announcements and video walls."
+description = "Self-hosted workplace messaging, requests and announcements."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "GPL-3.0-or-later"

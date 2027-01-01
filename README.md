@@ -1,10 +1,8 @@
 <p align="center">
   <br>
-  <img src="https://raw.githubusercontent.com/falconinformatics/corp/main/docs/corp-logo.png" alt="CORP logo" width="480">
+  <img src="https://raw.githubusercontent.com/falconinformatics/corp/main/docs/corp-banner.png" alt="CORP: Unified Communication for Connected Workplaces" width="100%">
   <br>
 </p>
-
-<p align="center"><strong>Unified Communication for Connected Workplaces.</strong></p>
 
 <p align="center">Messaging, Internal Requests, Announcements, Video Walls &amp; Message Filtering on Your Own Network</p>
 
@@ -58,7 +56,7 @@ loads its viewer from the internet).
 Python 3.10 or later.
 
 ```
-pip install .
+pip install corp
 corp init --name "Head office"
 corp serve
 ```
@@ -77,7 +75,7 @@ certificate your computers already trust.
 Desktop client:
 
 ```
-pip install ".[desktop]"
+pip install "corp[desktop]"
 corp desktop
 ```
 

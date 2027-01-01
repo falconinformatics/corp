@@ -14,7 +14,7 @@ Server side::
 """
 from importlib import import_module
 
-__version__ = "1.0.0"
+__version__ = "0.0.1"
 
 _EXPORTS = {
     "CorpClient": "corp.client",
