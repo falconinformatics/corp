@@ -1,16 +1,18 @@
 """Background work, saved settings and small widget helpers."""
 from __future__ import annotations
 
+import itertools
 import json
 import logging
 import os
 import secrets
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QRunnable, QStandardPaths, Qt, QThreadPool, Signal, Slot
+from PySide6.QtCore import QObject, QStandardPaths, Qt, Signal, Slot
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
-from PySide6.QtWidgets import QApplication, QFrame, QLabel, QLayout, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QLabel, QLayout, QPushButton, QVBoxLayout, QWidget
 
 from ..client import CorpError
 
@@ -18,70 +20,61 @@ log = logging.getLogger("corp.desktop")
 ASSETS = Path(__file__).parent.parent / "web" / "admin"
 
 
-class _Signals(QObject):
-    done = Signal(object)
-    failed = Signal(object)
+_pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="corp-desktop")
+_numbers = itertools.count()
+_jobs: dict[int, _Job] = {}  # added and removed on the interface thread only
+_inbox: _Inbox | None = None
 
 
-class _Job(QRunnable):
-    def __init__(self, func):
+class _Job:
+    def __init__(self, func, done, failed):
+        self.func, self.done, self.failed = func, done, failed
+        self.alive, self.error, self.value = [True], False, None
+
+
+class _Inbox(QObject):
+    """Lives on the interface thread; workers announce finished jobs to it by number."""
+    finished = Signal(int)
+
+    def __init__(self):
         super().__init__()
-        self.func, self.signals = func, _Signals()
-        self.setAutoDelete(False)
+        self.finished.connect(self.deliver, Qt.ConnectionType.QueuedConnection)
 
-    def run(self):
-        try:
-            result = self.func()
-        except Exception as e:
-            if not isinstance(e, CorpError):
-                log.exception("Background work failed")
-            self._send(self.signals.failed, e)
-        else:
-            self._send(self.signals.done, result)
-
-    @staticmethod
-    def _send(signal, value):
-        try:
-            signal.emit(value)
-        except RuntimeError:  # the application closed in the meantime
-            pass
+    @Slot(int)
+    def deliver(self, number):
+        job = _jobs.pop(number, None)  # a result must never be acted on twice
+        callback = job and (job.failed if job.error else job.done)
+        if callback and job.alive[0]:
+            callback(job.value)
 
 
-_jobs: set[_Job] = set()
+def _run(number: int, inbox: _Inbox) -> None:
+    # func often refers to a window. Only the job may keep it, because a window whose last reference
+    # is dropped here would be destroyed on the wrong thread.
+    job = _jobs[number]
+    try:
+        job.value = job.func()
+    except Exception as e:
+        if not isinstance(e, CorpError):
+            log.exception("Background work failed")
+        job.error, job.value = True, e
+    del job
+    try:
+        inbox.finished.emit(number)
+    except RuntimeError:  # the application closed in the meantime
+        pass
 
 
 def background(owner: QObject, func, done=None, failed=None) -> None:
     """Run func off the interface thread, then done(result) or failed(error) on it."""
-    job = _Job(func)
-    _jobs.add(job)
-    alive = [True]
+    global _inbox
+    if _inbox is None:
+        _inbox = _Inbox()
+    number, job = next(_numbers), _Job(func, done, failed)
+    _jobs[number] = job
+    alive = job.alive  # the connection outlives the job, so it must not keep the job or its window
     owner.destroyed.connect(lambda *_: alive.__setitem__(0, False))
-
-    def finish(callback, value):
-        if job not in _jobs:  # already handled: a result must never be acted on twice
-            return
-        _jobs.discard(job)
-        if callback and alive[0]:
-            callback(value)
-    # A receiver living on the interface thread makes these queued connections.
-    relay = _Relay(QApplication.instance())
-    relay.handle = finish
-    relay.callbacks = (done, failed)
-    job.signals.done.connect(relay.on_done, Qt.ConnectionType.QueuedConnection)
-    job.signals.failed.connect(relay.on_failed, Qt.ConnectionType.QueuedConnection)
-    QThreadPool.globalInstance().start(job)
-
-
-class _Relay(QObject):
-    @Slot(object)
-    def on_done(self, value):
-        self.handle(self.callbacks[0], value)
-        self.deleteLater()
-
-    @Slot(object)
-    def on_failed(self, value):
-        self.handle(self.callbacks[1], value)
-        self.deleteLater()
+    _pool.submit(_run, number, _inbox)
 
 
 class Store:

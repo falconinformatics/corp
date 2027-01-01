@@ -1,5 +1,7 @@
 """Drives the real desktop window against a real server, without a screen."""
+import gc
 import os
+import threading
 import time
 
 import pytest
@@ -129,13 +131,30 @@ def test_certificate_is_confirmed_once(app, make_office, tmp_path, monkeypatch):
     assert "fingerprint" in asked[0]
 
 
-def test_background_result_is_used_once(app, monkeypatch):
-    run = runtime._Job.run
-    monkeypatch.setattr(runtime._Job, "run", lambda job: (run(job), run(job)))
+def test_background_result_is_used_once(app):
     owner, results = QObject(), []
     runtime.background(owner, lambda: "sent", results.append)
+    number = max(runtime._jobs)
     spin(app, lambda: results)
-    runtime.QThreadPool.globalInstance().waitForDone()
+    runtime._inbox.finished.emit(number)  # announced a second time
     for _ in range(5):
         app.processEvents()
     assert results == ["sent"]
+
+
+def test_background_work_releases_windows_on_the_interface_thread(app):
+    released = []
+
+    class Window:
+        def __del__(self):
+            released.append(threading.current_thread())
+
+        def work(self):
+            return "done"
+
+    owner, results = QObject(), []
+    for _ in range(200):
+        runtime.background(owner, Window().work, results.append)
+    spin(app, lambda: len(results) == 200)
+    gc.collect()
+    assert released == [threading.main_thread()] * 200  # all of them: nothing is kept either

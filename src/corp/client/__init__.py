@@ -79,6 +79,8 @@ class CorpClient:
         # trust_env off: LAN traffic must not be sent through an internet proxy.
         self._http = httpx.Client(base_url=f"{self.url}/api", verify=self._tls or True, timeout=timeout,
                                   trust_env=False)
+        self._lock = threading.Lock()
+        self._active, self._closed = 0, False
         self._handlers: dict[str, list[Callable[[dict], Any]]] = defaultdict(list)
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
@@ -96,10 +98,20 @@ class CorpClient:
     def request(self, method: str, path: str, *, params: dict | None = None, json: dict | None = None):
         headers = {"Authorization": f"Bearer {self.token}"} if self.token else {}
         params = {k: v for k, v in (params or {}).items() if v is not None}
+        with self._lock:
+            if self._closed:
+                raise CorpError("closed", "This client has been closed")
+            self._active += 1
         try:
             response = self._http.request(method, path, params=params, json=json, headers=headers)
         except httpx.HTTPError as e:
             raise CorpError("unreachable", f"Cannot reach the CORP server: {e}") from e
+        finally:
+            with self._lock:
+                self._active -= 1
+                last = self._closed and not self._active
+            if last:
+                self._http.close()
         try:
             data = response.json()
         except ValueError:
@@ -356,8 +368,15 @@ class CorpClient:
             thread.join(5)
 
     def close(self) -> None:
+        """Disconnect and refuse new requests. Requests still running in other threads finish first."""
         self.disconnect()
-        self._http.close()
+        with self._lock:
+            self._closed = True
+            idle = not self._active
+        # Closing sockets another thread is using would let it read or close whatever file or
+        # connection is given the same descriptor next, so the last request closes them instead.
+        if idle:
+            self._http.close()
 
     def _emit(self, event: str, data: dict) -> None:
         for handler in tuple(self._handlers.get(event, ())):
