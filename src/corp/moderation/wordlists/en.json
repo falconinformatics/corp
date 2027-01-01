@@ -1,0 +1,6 @@
+{
+  "profanity": ["fuck", "fucking", "fucked", "fucker", "fuckers", "fucks", "motherfucker", "motherfuckers", "motherfucking", "shit", "shits", "shitty", "shitting", "bullshit", "horseshit", "asshole", "assholes", "arsehole", "bitch", "bitches", "bitching", "bastard", "bastards", "cunt", "cunts", "dickhead", "dickheads", "prick", "pricks", "twat", "wanker", "wankers", "bollocks", "goddamn", "piss off", "pissed off", "slut", "sluts", "whore", "whores", "douchebag", "jackass", "dumbass", "wtf", "stfu"],
+  "insult": ["idiot", "idiots", "idiotic", "moron", "morons", "moronic", "imbecile", "imbeciles", "scumbag", "dimwit", "halfwit", "shut up", "loser", "losers", "stupid", "retard", "retards", "retarded"],
+  "slur": ["nigger", "niggers", "nigga", "niggas", "faggot", "faggots", "chink", "chinks", "spic", "spics", "kike", "kikes", "wetback", "wetbacks", "gook", "gooks", "paki", "pakis", "raghead", "ragheads", "towelhead", "towelheads", "tranny", "trannies", "sandnigger", "coon", "coons", "darkie", "darkies"],
+  "abuse": ["kill yourself", "kys", "go die", "i will kill you", "i'll kill you", "hope you die"]
+}

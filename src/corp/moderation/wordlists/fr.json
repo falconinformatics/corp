@@ -1,0 +1,6 @@
+{
+  "profanity": ["merde", "merdes", "putain", "connard", "connards", "connasse", "salope", "salopes", "salaud", "enculé", "enculés", "fils de pute", "foutre", "bordel de merde", "va te faire foutre"],
+  "insult": ["imbécile", "imbéciles", "crétin", "crétins", "abruti", "abrutis", "ta gueule", "ferme ta gueule"],
+  "slur": ["bougnoule", "bougnoules", "négro", "négros", "youpin", "youpins", "tapette", "tapettes"],
+  "abuse": ["suicide-toi", "je vais te tuer", "va crever"]
+}

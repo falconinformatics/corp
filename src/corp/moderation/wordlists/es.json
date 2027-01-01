@@ -1,0 +1,6 @@
+{
+  "profanity": ["mierda", "mierdas", "joder", "jodido", "coño", "cabrón", "cabrones", "puta", "putas", "puto", "putos", "hijo de puta", "hijos de puta", "gilipollas", "pendejo", "pendejos", "pendeja", "chingar", "chingada", "verga"],
+  "insult": ["idiota", "idiotas", "imbécil", "imbéciles", "estúpido", "estúpida", "cállate"],
+  "slur": ["maricón", "maricones", "sudaca", "sudacas"],
+  "abuse": ["mátate", "te voy a matar", "muérete"]
+}
